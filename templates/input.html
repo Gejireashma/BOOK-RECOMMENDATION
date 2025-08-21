@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Voyage | Personalized Recommendations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a4c93;
+            --secondary: #8a5a44;
+            --accent: #f8bbd0;
+            --light: #f9f5f0;
+            --dark: #2d2d2a;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--dark);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            background-color: #f5f1e8;
+        }
+        
+        .background-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+        
+        .background-slideshow img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+        
+        .background-slideshow img.active {
+            opacity: 1;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+        
+        .form-intro {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        form {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        form:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .form-group {
+            margin-bottom: 1.8rem;
+            animation: slideUp 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.05rem;
+            position: relative;
+            padding-left: 1.8rem;
+        }
+        
+        label:before {
+            content: '\f02d';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--primary);
+        }
+        
+        select, input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: white;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        select:focus, input[type="text"]:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(106, 76, 147, 0.2);
+        }
+        
+        select[multiple] {
+            height: auto;
+            min-height: 150px;
+            padding: 0.8rem;
+        }
+        
+        select[multiple] option {
+            padding: 0.5rem;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        
+        select[multiple] option:hover {
+            background-color: var(--accent);
+        }
+        
+        .btn-container {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+        
+        button {
+            padding: 1.1rem 2.5rem;
+            background: linear-gradient(135deg, var(--primary), #8e6bbd);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(106, 76, 147, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(106, 76, 147, 0.4);
+        }
+        
+        button:hover:before {
+            left: 100%;
+        }
+        
+        button i {
+            margin-right: 0.7rem;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 2rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .back-link:hover {
+            color: var(--secondary);
+            transform: translateX(-5px);
+        }
+        
+        .back-link i {
+            margin-right: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover i {
+            transform: translateX(-3px);
+        }
+        
+        /* Animation delays for form groups */
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+        .form-group:nth-child(5) { animation-delay: 0.5s; }
+        .form-group:nth-child(6) { animation-delay: 0.6s; }
+        .form-group:nth-child(7) { animation-delay: 0.7s; }
+        
+        /* Floating book animation */
+        .floating-books {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .book {
+            position: absolute;
+            opacity: 0.1;
+            font-size: 2rem;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-50px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem 1rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            form {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background slideshow -->
+    <div class="background-slideshow">
+        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" class="active">
+        <img src="https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80">
+        <img src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80">
+        <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80">
+    </div>
+    
+    <!-- Floating book decorations -->
+    <div class="floating-books">
+        <i class="fas fa-book book" style="top: 10%; left: 5%; animation-delay: 0s;"></i>
+        <i class="fas fa-book-open book" style="top: 20%; left: 85%; animation-delay: 2s;"></i>
+        <i class="fas fa-book book" style="top: 70%; left: 10%; animation-delay: 4s;"></i>
+        <i class="fas fa-book-open book" style="top: 80%; left: 80%; animation-delay: 6s;"></i>
+        <i class="fas fa-book book" style="top: 40%; left: 15%; animation-delay: 8s;"></i>
+        <i class="fas fa-book-open book" style="top: 60%; left: 90%; animation-delay: 10s;"></i>
+    </div>
+    
+    <div class="container">
+        <h1>Your Reading Preferences</h1>
+        <p class="form-intro">Tell us about your reading tastes and we'll craft personalized recommendations just for you. The more details you provide, the better our suggestions will be!</p>
+        
+        <form method="POST" action="/recommend">
+            <div class="form-group">
+                <label for="genres">What genre do you typically enjoy?</label>
+                <select name="genres" multiple size="5">
+                    {% for genre in genres %}
+                        <option value="{{ genre }}">{{ genre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="avoid_genres">What genre do you typically avoid?</label>
+                <select name="avoid_genres" multiple size="5">
+                    {% for genre in genres %}
+                        <option value="{{ genre }}">{{ genre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="books_enjoyed">What are some books or authors you've enjoyed?</label>
+                <input type="text" name="books_enjoyed" placeholder="E.g., The Great Gatsby, J.K. Rowling">
+            </div>
+            
+            <div class="form-group">
+                <label for="author_types">What types of authors do you enjoy?</label>
+                <select name="author_types" multiple size="5">
+                    {% for author_type in author_types.keys() %}
+                        <option value="{{ author_type }}">{{ author_type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="book_type">What sort of books are you looking for right now?</label>
+                <select name="book_type">
+                    <option value="">Any</option>
+                    {% for btype in book_types %}
+                        <option value="{{ btype }}">{{ btype }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="pace_style">Do you have a preferred pace or style of writing?</label>
+                <select name="pace_style">
+                    <option value="">Any</option>
+                    {% for style in pace_styles %}
+                        <option value="{{ style }}">{{ style }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="book_length">Do you have any preferences for book length?</label>
+                <select name="book_length">
+                    <option value="">Any</option>
+                    {% for length in book_lengths %}
+                        <option value="{{ length }}">{{ length }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="btn-container">
+                <button type="submit">
+                    <i class="fas fa-magic"></i> Get My Recommendations
+                </button>
+            </div>
+        </form>
+        
+        <a href="/" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+    </div>
+    
+    <script>
+        // Background slideshow rotation
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('.background-slideshow img');
+            let current = 0;
+            
+            function nextImage() {
+                images[current].classList.remove('active');
+                current = (current + 1) % images.length;
+                images[current].classList.add('active');
+            }
+            
+            setInterval(nextImage, 10000); // Change every 10 seconds
+            
+            // Add animation to form elements as they come into view
+            const formGroups = document.querySelectorAll('.form-group');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            formGroups.forEach(group => {
+                group.style.animationPlayState = 'paused';
+                observer.observe(group);
+            });
+        });
+    </script>
+</body>
+</html>
